@@ -4,6 +4,7 @@ name: daily-instagram-story
 # 下の GitHub schedule は「万一 9:00 が失敗/未実行だった日のバックアップ」。
 # 主役(9:00)の少し後に発火させるため JST 9:10 目標（= UTC 00:10）。
 # GitHubの定時は遅れることがあるので実際はもっと後になりうるが、いずれにせよ9:00の後 → 通常は二重投稿ガードでスキップ。
+# 予備は予定から90分以上遅れて起動したら何もしない（夜中の投稿を防ぐ。判定は src/render.mjs）。
 # 手動実行（workflow_dispatch）でも回せる（cron-job.org もこれを叩いている）。
 #
 # 1回の実行で出すのは「営業案内 → カレンダー → ブログ更新」のうち、その朝にまだ出していないものだけ。
@@ -64,6 +65,7 @@ jobs:
         id: render
         env:
           STATE_DIR: state
+          SCHEDULE_CRON: ${{ github.event.schedule }} # 予備の起動のときだけ入る（手動実行では空）
         run: |
           node src/render.mjs
           echo "posts=$(wc -l < out/posts.tsv | tr -d ' ')" >> "$GITHUB_OUTPUT"
